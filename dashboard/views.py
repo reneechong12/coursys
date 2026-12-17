@@ -49,7 +49,7 @@ def index(request):
     has_grads = Supervisor.objects.filter(supervisor__userid=userid, supervisor_type__in=['SEN','COM','COS'], removed=False).exists()
     form_groups = FormGroup.objects.filter(members__userid=request.user.username).exists()
     has_ras = RAAppointment.objects.filter(hiring_faculty__userid=request.user.username, deleted=False).exists()
-    has_ra_requests = RARequest.objects.filter(Q(supervisor__userid=request.user.username) | Q(author__userid=request.user.username), deleted=False, draft=False).exists()
+    has_ra_requests = RARequest.objects.filter(Q(supervisor__userid=request.user.username), deleted=False, draft=False).exists()
     has_reports = AccessRule.objects.filter(person__userid=request.user.username).exists()
 
     # Only CMPT admins should see the one different TA module.  They can now also see the other module as we hope to
@@ -392,6 +392,11 @@ def _calendar_event_data(user, start, end, local_tz, dt_string, colour=False,
     """
     Data needed to render either calendar AJAX or iCalendar.  Yields series of event dictionaries.
     """
+    if start.tzinfo is None:
+        start = local_tz.localize(start)
+    if end.tzinfo is None:
+        end = local_tz.localize(end)
+
     memberships = Member.objects.filter(person=user, offering__graded=True).exclude(role="DROP").exclude(role="APPR")\
         .exclude(offering__component="CAN").filter(offering__semester__start__lte=end,
                                                    offering__semester__end__gte=start-datetime.timedelta(days=30))

@@ -29,6 +29,7 @@
         <li><a href="{% url "onlineforms:edit_form" form_slug=form.slug %}">Edit Form Info</a></li>
         <li><a href="{% url "onlineforms:new_sheet" form_slug=form.slug %}">New Sheet</a></li>
         <li><a href="{% url "onlineforms:preview_form" form_slug=form.slug %}">Preview all sheets</a></li>
+        <li><a href="{% url "onlineforms:edit_progress" form_slug=form.slug %}">Progress Settings</a></li>
     </ul>
 </div>
 {% endblock %}
@@ -102,5 +103,16 @@
 <h2>URL</h2>
 {% if form.unlisted %}This form is unlisted.  {% endif %}
 The URL where people can fill this form out (if it is enabled) is <a href="{{ form_url }}">{{ form_url }}</a>
+
+{% if not form.active %}
+    <h2>This form is not active.</h2>
+    <p>If this form was removed in error, you can revive it below:</p>
+    <form action="{% url "onlineforms:view_form" form_slug=form.slug %}" method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="revive" />
+        <p class="actionbutton">
+            <input type="submit" value="Revive" class="btn confirm-submit" data-submit-action="revive this form" />
+        </p>
+    </form>
+{% endif %}
 
 {% endblock %}
